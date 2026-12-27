@@ -10,12 +10,21 @@ function getForecast(mood) {
   return Object.prototype.hasOwnProperty.call(profiles, mood) ? profiles[mood] : null;
 }
 
+function measurements(profile, metric) {
+  return {
+    temperature: metric ? Math.round((profile.temp - 32) * 5 / 9) : profile.temp,
+    wind: metric ? Math.round(profile.wind * 1.609344) : profile.wind,
+    windUnit: metric ? 'km/h' : 'mph',
+    temperatureUnit: metric ? 'C' : 'F'
+  };
+}
+
 function getAvailableMoods() {
   return Object.keys(profiles);
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { getForecast, getAvailableMoods, profiles };
+  module.exports = { getForecast, getAvailableMoods, profiles, measurements };
 } else if (typeof globalThis !== 'undefined') {
-  globalThis.ForecastCore = { getForecast, getAvailableMoods, profiles };
+  globalThis.ForecastCore = { getForecast, getAvailableMoods, profiles, measurements };
 }

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { getForecast, getAvailableMoods, profiles } = require('../forecast-core.js');
+const { getForecast, getAvailableMoods, profiles, measurements } = require('../forecast-core.js');
 
 test('getForecast returns correct profile for valid mood', () => {
   const forecast = getForecast('serene');
@@ -61,4 +61,14 @@ test('class names match mood', () => {
     const forecast = getForecast(mood);
     assert.strictEqual(forecast.cls, `mood-${mood}`);
   }
+});
+
+test('unit changes always use the original profile and round for display', () => {
+  const serene = getForecast('serene');
+  assert.deepStrictEqual(measurements(serene, true),
+    { temperature: 22, wind: 6, temperatureUnit: 'C', windUnit: 'km/h' });
+  assert.deepStrictEqual(measurements(serene, false),
+    { temperature: 72, wind: 4, temperatureUnit: 'F', windUnit: 'mph' });
+  assert.strictEqual(measurements(getForecast('chaotic'), true).wind, 42);
+  assert.strictEqual(measurements(getForecast('cozy'), true).temperature, 20);
 });

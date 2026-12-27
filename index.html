@@ -14,7 +14,10 @@
 
     <section class="machine" aria-label="Mood weather generator">
       <div class="mood-picker">
-        <h2>Choose a mood</h2>
+        <div class="picker-heading">
+          <h2>Choose a mood</h2>
+          <label class="units"><input id="metric" type="checkbox" autocomplete="off"> Metric (°C, km/h)</label>
+        </div>
         <div class="mood-grid" role="radiogroup" aria-label="Moods">
           <button class="mood-card selected" data-mood="serene" type="button" role="radio" aria-checked="true"><span class="mood-icon" aria-hidden="true">◌</span><span>serene</span><small aria-hidden="true">quietly floating</small></button>
           <button class="mood-card" data-mood="chaotic" type="button" role="radio" aria-checked="false"><span class="mood-icon" aria-hidden="true">✹</span><span>chaotic</span><small aria-hidden="true">all tabs open</small></button>
@@ -27,7 +30,7 @@
 
       <div class="forecast" aria-live="polite">
         <div class="sky" id="sky" aria-hidden="true"><span class="sun"></span><span class="cloud cloud-a"></span><span class="cloud cloud-b"></span><span class="spark spark-a">✦</span><span class="spark spark-b">·</span></div>
-        <div class="forecast-copy"><p class="forecast-label">YOUR INNER FORECAST / <span id="day">TODAY</span></p><div class="temperature"><strong id="temperature">72°</strong><span id="condition">softly luminous</span></div><p id="summary">A calm front is moving through. Expect long exhales and one excellent idea arriving without an appointment.</p><div class="details"><span><b id="wind">4</b> mph<br><small>wind of change</small></span><span><b id="chance">18</b>%<br><small>chance of drama</small></span><span><b id="visibility">∞</b><br><small>visibility</small></span></div></div>
+        <div class="forecast-copy"><p class="forecast-label">YOUR INNER FORECAST / <span id="day">TODAY</span></p><div class="temperature"><strong><span id="temperature">72°</span><sup id="temp-unit">F</sup></strong><span id="condition">softly luminous</span></div><p id="summary">A calm front is moving through. Expect long exhales and one excellent idea arriving without an appointment.</p><div class="details"><span><b id="wind">4</b> <span id="wind-unit">mph</span><br><small>wind of change</small></span><span><b id="chance">18</b>%<br><small>chance of drama</small></span><span><b id="visibility">∞</b><br><small>visibility</small></span></div></div>
       </div>
     </section>
     <footer>Forecasts are fictional. Your feelings are not.</footer>

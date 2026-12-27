@@ -8,7 +8,7 @@ Open `index.html` in a modern browser. It has no build step, external dependency
 
 ## Play
 
-Pick a mood; the forecast updates right away, and the button replays it with a flourish. The bureau reports temperature, condition, wind, drama probability, and visibility entirely in your browser.
+Pick a mood to update the forecast. Check **Metric** to switch from Fahrenheit and mph to Celsius and km/h. Your choice carries over when you change moods or replay the forecast. The bureau reports temperature, condition, wind, drama probability, and visibility entirely in your browser.
 
 ## License
 

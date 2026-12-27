@@ -2,23 +2,34 @@ const forecastCore = typeof ForecastCore !== 'undefined' ? ForecastCore : requir
 const body = document.body;
 const cards = [...document.querySelectorAll('.mood-card')];
 let selected = 'serene';
+let metric = false;
+const units = document.querySelector('#metric');
+units.addEventListener('change', () => {
+  metric = units.checked;
+  renderForecast();
+});
 function renderForecast() {
-  const data = forecastCore.profiles[selected];
+  const data = forecastCore.getForecast(selected);
+  const values = forecastCore.measurements(data, metric);
   body.className = data.cls;
   const el = {
     temp: document.querySelector('#temperature'),
     cond: document.querySelector('#condition'),
     summ: document.querySelector('#summary'),
     wind: document.querySelector('#wind'),
+    windUnit: document.querySelector('#wind-unit'),
+    tempUnit: document.querySelector('#temp-unit'),
     chance: document.querySelector('#chance'),
     vis: document.querySelector('#visibility'),
     day: document.querySelector('#day')
   };
   if (Object.values(el).some(v => !v)) return;
-  el.temp.textContent = `${data.temp}°`;
+  el.temp.textContent = `${values.temperature}°`;
+  el.tempUnit.textContent = values.temperatureUnit;
+  el.windUnit.textContent = values.windUnit;
   el.cond.textContent = data.condition;
   el.summ.textContent = data.summary;
-  el.wind.textContent = data.wind;
+  el.wind.textContent = values.wind;
   el.chance.textContent = data.chance;
   el.vis.textContent = data.visibility;
   el.day.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(new Date()).toUpperCase();
@@ -48,7 +59,7 @@ document.querySelector('.mood-grid').addEventListener('keydown', (event) => {
 });
 document.querySelector('#forecast').addEventListener('click', () => {
   renderForecast();
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
   document.querySelector('.forecast').animate?.(
     [{ transform: 'scale(.985)' }, { transform: 'scale(1)' }],
     { duration: 360, easing: 'ease-out' }
