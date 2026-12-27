@@ -7,7 +7,7 @@ const profiles = {
 };
 
 function getForecast(mood) {
-  return Object.prototype.hasOwnProperty.call(profiles, mood) ? profiles[mood] : null;
+  return typeof mood === 'string' && Object.prototype.hasOwnProperty.call(profiles, mood) ? profiles[mood] : null;
 }
 
 function measurements(profile, metric) {
@@ -19,12 +19,28 @@ function measurements(profile, metric) {
   };
 }
 
+// Subtract displayed readings so changing units never introduces a one-unit
+// discrepancy between what the two cards show and what the comparison says.
+function compareForecasts(reference, current, metric) {
+  const first = getForecast(reference);
+  const second = getForecast(current);
+  if (!first || !second) return null;
+  const from = measurements(first, metric);
+  const to = measurements(second, metric);
+  return {
+    from, to,
+    temperature: to.temperature - from.temperature,
+    wind: to.wind - from.wind,
+    chance: second.chance - first.chance
+  };
+}
+
 function getAvailableMoods() {
   return Object.keys(profiles);
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { getForecast, getAvailableMoods, profiles, measurements };
+  module.exports = { getForecast, getAvailableMoods, profiles, measurements, compareForecasts };
 } else if (typeof globalThis !== 'undefined') {
-  globalThis.ForecastCore = { getForecast, getAvailableMoods, profiles, measurements };
+  globalThis.ForecastCore = { getForecast, getAvailableMoods, profiles, measurements, compareForecasts };
 }

@@ -5,7 +5,7 @@
   "main": "forecast-core.js",
   "scripts": {
     "check": "node --check forecast-core.js && node --check app.js",
-    "test": "node --test tests/forecast-core.test.js tests/browser-scripts.test.js"
+    "test": "node --test tests/forecast-core.test.js tests/browser-scripts.test.js && node tests/browser.cjs"
   },
   "repository": {
     "type": "git",

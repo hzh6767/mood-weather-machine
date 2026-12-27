@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { getForecast, getAvailableMoods, profiles, measurements } = require('../forecast-core.js');
+const { getForecast, getAvailableMoods, profiles, measurements, compareForecasts } = require('../forecast-core.js');
 
 test('getForecast returns correct profile for valid mood', () => {
   const forecast = getForecast('serene');
@@ -71,4 +71,37 @@ test('unit changes always use the original profile and round for display', () =>
     { temperature: 72, wind: 4, temperatureUnit: 'F', windUnit: 'mph' });
   assert.strictEqual(measurements(getForecast('chaotic'), true).wind, 42);
   assert.strictEqual(measurements(getForecast('cozy'), true).temperature, 20);
+});
+
+test('forecasts require an actual mood key', () => {
+  for (const invalid of [null, ['serene'], 'constructor', '__proto__', {}, undefined, '']) {
+    assert.strictEqual(getForecast(invalid), null);
+    assert.strictEqual(compareForecasts('electric', invalid, true), null);
+    assert.strictEqual(compareForecasts(invalid, 'chaotic', false), null);
+  }
+});
+
+test('all mood pairs compare the displayed values in either unit system', () => {
+  const original = JSON.stringify(profiles);
+  for (const first of getAvailableMoods()) for (const second of getAvailableMoods()) {
+    for (const metric of [false, true]) {
+      const result = compareForecasts(first, second, metric);
+      const reverse = compareForecasts(second, first, metric);
+      assert.deepStrictEqual(result.from, measurements(profiles[first], metric));
+      assert.deepStrictEqual(result.to, measurements(profiles[second], metric));
+      for (const key of ['wind', 'temperature']) {
+        assert.strictEqual(result.from[key] + result[key], result.to[key]);
+        assert.strictEqual(result[key] + reverse[key], 0);
+      }
+      assert.strictEqual(result.chance, profiles[second].chance - profiles[first].chance);
+    }
+  }
+  assert.strictEqual(JSON.stringify(profiles), original);
+});
+
+test('metric delta accounts for rounding of each reading', () => {
+  const pair = compareForecasts('serene', 'chaotic', true);
+  assert.strictEqual(pair.temperature, 11);
+  assert.strictEqual(pair.wind, 36);
+  assert.strictEqual(pair.chance, 69);
 });

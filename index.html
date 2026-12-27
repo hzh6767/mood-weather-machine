@@ -25,10 +25,17 @@
           <button class="mood-card" data-mood="electric" type="button" role="radio" aria-checked="false"><span class="mood-icon" aria-hidden="true">ϟ</span><span>electric</span><small aria-hidden="true">ideas sparking</small></button>
           <button class="mood-card" data-mood="wistful" type="button" role="radio" aria-checked="false"><span class="mood-icon" aria-hidden="true">☾</span><span>wistful</span><small aria-hidden="true">looking out windows</small></button>
         </div>
+        <div class="comparison">
+          <button id="pin" type="button" aria-pressed="false" aria-controls="comparison">Pin for comparison</button>
+          <div id="comparison" role="status" aria-atomic="true">
+            <p id="baseline"></p>
+            <p id="changes"></p>
+          </div>
+        </div>
         <button class="forecast-button" id="forecast" type="button">Generate my forecast <span aria-hidden="true">→</span></button>
       </div>
 
-      <div class="forecast" aria-live="polite">
+      <div class="forecast" tabindex="-1" role="region" aria-label="Your fictional forecast" aria-live="polite" aria-atomic="true">
         <div class="sky" id="sky" aria-hidden="true"><span class="sun"></span><span class="cloud cloud-a"></span><span class="cloud cloud-b"></span><span class="spark spark-a">✦</span><span class="spark spark-b">·</span></div>
         <div class="forecast-copy"><p class="forecast-label">YOUR INNER FORECAST / <span id="day">TODAY</span></p><div class="temperature"><strong><span id="temperature">72°</span><sup id="temp-unit">F</sup></strong><span id="condition">softly luminous</span></div><p id="summary">A calm front is moving through. Expect long exhales and one excellent idea arriving without an appointment.</p><div class="details"><span><b id="wind">4</b> <span id="wind-unit">mph</span><br><small>wind of change</small></span><span><b id="chance">18</b>%<br><small>chance of drama</small></span><span><b id="visibility">∞</b><br><small>visibility</small></span></div></div>
       </div>

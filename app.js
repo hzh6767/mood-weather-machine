@@ -2,15 +2,51 @@ const forecastCore = typeof ForecastCore !== 'undefined' ? ForecastCore : requir
 const body = document.body;
 const cards = [...document.querySelectorAll('.mood-card')];
 let selected = 'serene';
-let metric = false;
 const units = document.querySelector('#metric');
-units.addEventListener('change', () => {
-  metric = units.checked;
-  renderForecast();
+const pin = document.querySelector('#pin');
+const baseline = document.querySelector('#baseline');
+const changes = document.querySelector('#changes');
+let pinned = null;
+units.addEventListener('change', renderForecast);
+
+function signed(value) {
+  return value > 0 ? '+' + value : String(value);
+}
+
+function renderComparison() {
+  pin.setAttribute('aria-pressed', String(pinned !== null));
+  pin.textContent = pinned ? `Unpin ${pinned}` : 'Pin for comparison';
+  if (!pinned) {
+    baseline.textContent = '';
+    changes.textContent = '';
+    return;
+  }
+  const delta = forecastCore.compareForecasts(pinned, selected, units.checked);
+  const { temperature, wind, temperatureUnit, windUnit } = delta.from;
+  const chance = forecastCore.getForecast(pinned).chance;
+  baseline.textContent = `Pinned ${pinned} · ${temperature}°${temperatureUnit} · ${wind} ${windUnit} · ${chance}% drama`;
+  changes.textContent = pinned === selected
+    ? 'Choose another mood to compare it with this one.'
+    : `${selected} vs ${pinned} · ${signed(delta.temperature)}°${temperatureUnit} · ${signed(delta.wind)} ${windUnit} · drama ${signed(delta.chance)} percentage points`;
+}
+
+pin.addEventListener('click', () => {
+  pinned = pinned ? null : selected;
+  renderComparison();
+});
+
+function refreshDay() {
+  document.querySelector('#day').textContent =
+    new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(new Date()).toLocaleUpperCase();
+}
+
+window.addEventListener?.('pageshow', renderForecast);
+document.addEventListener?.('visibilitychange', () => {
+  if (!document.hidden) refreshDay();
 });
 function renderForecast() {
   const data = forecastCore.getForecast(selected);
-  const values = forecastCore.measurements(data, metric);
+  const values = forecastCore.measurements(data, units.checked);
   body.className = data.cls;
   const el = {
     temp: document.querySelector('#temperature'),
@@ -20,8 +56,7 @@ function renderForecast() {
     windUnit: document.querySelector('#wind-unit'),
     tempUnit: document.querySelector('#temp-unit'),
     chance: document.querySelector('#chance'),
-    vis: document.querySelector('#visibility'),
-    day: document.querySelector('#day')
+    vis: document.querySelector('#visibility')
   };
   if (Object.values(el).some(v => !v)) return;
   el.temp.textContent = `${values.temperature}°`;
@@ -32,9 +67,11 @@ function renderForecast() {
   el.wind.textContent = values.wind;
   el.chance.textContent = data.chance;
   el.vis.textContent = data.visibility;
-  el.day.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(new Date()).toUpperCase();
+  refreshDay();
+  renderComparison();
 }
 function selectMood(card) {
+  if (!forecastCore.getForecast(card.dataset.mood)) return;
   selected = card.dataset.mood;
   cards.forEach((item) => {
     const on = item === card;
@@ -59,8 +96,14 @@ document.querySelector('.mood-grid').addEventListener('keydown', (event) => {
 });
 document.querySelector('#forecast').addEventListener('click', () => {
   renderForecast();
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  document.querySelector('.forecast').animate?.(
+  const panel = document.querySelector('.forecast');
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if (window.matchMedia?.('(max-width: 780px)')?.matches) {
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'nearest' });
+  }
+  if (reduced) return;
+  panel.animate?.(
     [{ transform: 'scale(.985)' }, { transform: 'scale(1)' }],
     { duration: 360, easing: 'ease-out' }
   );
